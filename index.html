@@ -1,0 +1,413 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消化器内科 紹介先選定アプリ（長野市）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Meiryo', 'Hiragino Sans', sans-serif; background: #f0f4f8; color: #2d3748; }
+  .header { background: #2b6cb0; color: white; padding: 16px 24px; }
+  .header h1 { font-size: 1.3rem; font-weight: bold; }
+  .header p { font-size: 0.8rem; opacity: 0.85; margin-top: 4px; }
+  .main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  .card { background: white; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+  .card h2 { font-size: 1rem; font-weight: bold; color: #2b6cb0; margin-bottom: 14px; border-left: 4px solid #2b6cb0; padding-left: 10px; }
+  .input-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .input-row label { font-weight: bold; font-size: 0.9rem; white-space: nowrap; }
+  .zip-input { padding: 8px 12px; border: 2px solid #cbd5e0; border-radius: 6px; font-size: 1rem; width: 160px; }
+  .zip-input:focus { outline: none; border-color: #2b6cb0; }
+  .town-display { padding: 8px 12px; background: #edf2f7; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 1rem; color: #4a5568; min-width: 220px; display: inline-block; }
+  .town-display.loading { color: #a0aec0; font-style: italic; }
+  .town-display.error { color: #c53030; }
+  .addr-input { padding: 8px 12px; border: 2px solid #cbd5e0; border-radius: 6px; font-size: 1rem; width: 220px; }
+  .addr-input:focus { outline: none; border-color: #2b6cb0; }
+  .zip-hint { font-size: 0.78rem; color: #718096; }
+  .checkboxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .checkbox-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 6px; cursor: pointer; transition: all 0.15s; }
+  .checkbox-item:hover { border-color: #2b6cb0; background: #ebf8ff; }
+  .checkbox-item input[type=checkbox] { width: 16px; height: 16px; accent-color: #2b6cb0; }
+  .checkbox-item span { font-size: 0.88rem; font-weight: 500; }
+  .btn-search { background: #2b6cb0; color: white; border: none; padding: 12px 32px; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background 0.15s; }
+  .btn-search:hover { background: #2c5282; }
+  .btn-search:disabled { background: #a0aec0; cursor: not-allowed; }
+  .status { font-size: 0.88rem; color: #718096; margin-top: 10px; min-height: 20px; }
+  .status.error { color: #c53030; }
+  .result-count { font-size: 0.9rem; color: #4a5568; margin-bottom: 12px; }
+  .road-warn { font-size: 0.83rem; color: #7b341e; background: #fffaf0; border: 1px solid #f6ad55; border-left: 4px solid #dd6b20; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; line-height: 1.5; }
+  .base-point { font-size: 0.82rem; color: #4a5568; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 7px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .base-point .bp-label { color: #718096; white-space: nowrap; }
+  .base-point .bp-addr { font-weight: 500; }
+  .base-point .bp-link { color: #2b6cb0; text-decoration: none; font-size: 0.78rem; white-space: nowrap; }
+  .base-point .bp-link:hover { text-decoration: underline; }
+  .hospital-card { background: white; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); padding: 16px; margin-bottom: 14px; border-left: 5px solid #2b6cb0; }
+  .hospital-card.rank-1 { border-left-color: #d69e2e; }
+  .hospital-card.rank-2 { border-left-color: #a0aec0; }
+  .hospital-card.rank-3 { border-left-color: #c05621; }
+  .h-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .h-rank { font-size: 1.3rem; font-weight: bold; color: #718096; min-width: 32px; }
+  .rank-1 .h-rank { color: #d69e2e; }
+  .rank-2 .h-rank { color: #718096; }
+  .rank-3 .h-rank { color: #c05621; }
+  .h-name { font-size: 1.05rem; font-weight: bold; flex: 1; }
+  .h-dist { font-size: 0.88rem; color: #2b6cb0; font-weight: bold; white-space: nowrap; }
+  .h-body { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 0.83rem; color: #4a5568; }
+  .h-body .item { display: flex; gap: 6px; }
+  .h-body .label { color: #718096; white-space: nowrap; }
+  .h-body .val { word-break: break-all; }
+  .h-body .val a { color: #2b6cb0; text-decoration: none; }
+  .h-body .val a:hover { text-decoration: underline; }
+  .features { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .feat-tag { font-size: 0.75rem; padding: 3px 10px; border-radius: 12px; font-weight: 500; }
+  .feat-ok { background: #c6f6d5; color: #22543d; }
+  .feat-ng { background: #fed7d7; color: #742a2a; opacity: 0.6; }
+  .feat-liver-ok { background: #bee3f8; color: #2a4365; }
+  .no-result { text-align: center; color: #718096; padding: 40px; font-size: 0.95rem; }
+  @media (max-width: 600px) {
+    .h-body { grid-template-columns: 1fr; }
+    .checkboxes { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="lib/leaflet/leaflet.css" />
+<script src="lib/leaflet/leaflet.js"></script>
+</head>
+<body>
+<div class="header">
+  <h1>消化器内科 紹介先選定アプリ（長野市）</h1>
+  <p>郵便番号と必要な検査項目を入力して、近隣の紹介先病院を検索します</p>
+  <p id="dataAsOf" style="font-size:0.72rem; opacity:0.8; margin-top:4px;"></p>
+</div>
+<div class="main">
+  <div class="card">
+    <h2>検索条件</h2>
+    <div class="input-row">
+      <label for="zipInput">郵便番号</label>
+      <input type="text" id="zipInput" class="zip-input" placeholder="例: 380-0823" maxlength="8">
+      <span id="townDisplay" class="town-display" style="display:none;"></span>
+    </div>
+    <div class="input-row" style="margin-top:8px; display:none;" id="addrRow">
+      <label for="addrInput">番地</label>
+      <input type="text" id="addrInput" class="addr-input" placeholder="例: 4丁目7-23（任意）">
+      <span class="zip-hint">省略可・入力で精度向上</span>
+    </div>
+    <div style="font-weight:bold; font-size:0.9rem; margin-bottom:8px; margin-top:14px; color:#4a5568;">必要な検査・条件（複数選択可・未選択は全件対象）</div>
+    <div class="checkboxes">
+      <label class="checkbox-item"><input type="checkbox" id="chk_upper"> <span>上部消化管内視鏡</span></label>
+      <label class="checkbox-item"><input type="checkbox" id="chk_lower"> <span>下部消化管内視鏡</span></label>
+      <label class="checkbox-item"><input type="checkbox" id="chk_us"> <span>腹部超音波（US）</span></label>
+      <label class="checkbox-item"><input type="checkbox" id="chk_ct"> <span>CT</span></label>
+      <label class="checkbox-item"><input type="checkbox" id="chk_mri"> <span>MRI</span></label>
+      <label class="checkbox-item"><input type="checkbox" id="chk_liver"> <span>信州肝疾患センター登録</span></label>
+    </div>
+    <button class="btn-search" id="btnSearch" onclick="doSearch()">検索する</button>
+    <div class="status" id="statusMsg"></div>
+  </div>
+  <div id="results"></div>
+  <div id="mapContainer" style="display:none; margin-bottom:24px;">
+    <div class="card" style="padding:0; overflow:hidden;">
+      <div style="padding:14px 20px 10px; font-size:1rem; font-weight:bold; color:#2b6cb0; border-left:4px solid #2b6cb0; margin:0;">地図で確認</div>
+      <div id="map" style="height:420px; width:100%;"></div>
+    </div>
+  </div>
+</div>
+<script>let HOSPITALS = []; // データは hospitals.json から起動時に読み込む
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2-lat1)*Math.PI/180, dLng = (lng2-lng1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+async function getRoadDistances(origin, hospitals) {
+  const coords = [origin.lng+','+origin.lat]
+    .concat(hospitals.map(h => h.lng+','+h.lat)).join(';');
+  const res = await fetch('https://router.project-osrm.org/table/v1/driving/'+coords+'?sources=0&annotations=distance');
+  const data = await res.json();
+  if (data.code !== 'Ok') throw new Error('OSRM: '+data.code);
+  return data.distances[0].slice(1).map(d => d !== null ? d/1000 : null);
+}
+
+async function getCoords(zipcode, baseAddress, addrDetail) {
+  if (addrDetail) {
+    const fullAddr = baseAddress + addrDetail;
+    const res = await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(fullAddr));
+    const data = await res.json();
+    if (Array.isArray(data) && data[0] && data[0].geometry)
+      return { lat: data[0].geometry.coordinates[1], lng: data[0].geometry.coordinates[0], resolvedAddress: data[0].properties.title };
+  }
+  const res = await fetch('https://geoapi.heartrails.com/api/json?method=searchByPostal&postal='+zipcode);
+  const data = await res.json();
+  if (data.response && data.response.location && data.response.location.length) {
+    const loc = data.response.location[0];
+    return { lat: parseFloat(loc.y), lng: parseFloat(loc.x), resolvedAddress: loc.prefecture+loc.city+loc.town };
+  }
+  throw new Error('位置情報を取得できませんでした（郵便番号: '+zipcode+'）');
+}
+
+async function doSearch() {
+  const townEl = document.getElementById('townDisplay');
+  const baseAddress = townEl.textContent.trim();
+  const addrDetail = document.getElementById('addrInput').value.trim();
+  const statusEl = document.getElementById('statusMsg');
+  const resultsEl = document.getElementById('results');
+  const btn = document.getElementById('btnSearch');
+
+  if (!HOSPITALS.length) {
+    statusEl.textContent = '病院データを読み込み中です。少し待ってから再度お試しください。';
+    statusEl.className = 'status error'; return;
+  }
+  if (!baseAddress || townEl.classList.contains('loading') || townEl.classList.contains('error')) {
+    statusEl.textContent = '郵便番号を入力して地名を確認してください。';
+    statusEl.className = 'status error'; return;
+  }
+  btn.disabled = true;
+  statusEl.className = 'status';
+  statusEl.textContent = '位置情報を取得中...';
+  resultsEl.innerHTML = '';
+  document.getElementById('mapContainer').style.display = 'none';
+
+  let coords;
+  const zipcode = townEl.dataset.zip || '';
+  try { coords = await getCoords(zipcode, baseAddress, addrDetail); }
+  catch (e) { statusEl.textContent = e.message; statusEl.className = 'status error'; btn.disabled = false; return; }
+
+  statusEl.textContent = '検索中（基準住所: '+coords.resolvedAddress+'）';
+
+  const needUpper = document.getElementById('chk_upper').checked;
+  const needLower = document.getElementById('chk_lower').checked;
+  const needUs    = document.getElementById('chk_us').checked;
+  const needCt    = document.getElementById('chk_ct').checked;
+  const needMri   = document.getElementById('chk_mri').checked;
+  const needLiver = document.getElementById('chk_liver').checked;
+
+  const filtered = HOSPITALS.filter(h => {
+    if (!h.lat || !h.lng) return false;
+    if (needUpper && !h.upperEndoscopy) return false;
+    if (needLower && !h.lowerEndoscopy) return false;
+    if (needUs    && !h.us) return false;
+    if (needCt    && !h.ct) return false;
+    if (needMri   && !h.mri) return false;
+    if (needLiver && !h.liverCenter) return false;
+    return true;
+  });
+
+  const ADJACENT_KM = 2.0;
+
+  // 町名の表記ゆれを吸収（全角数字→半角、大字除去、丁目/番地以降を除去）
+  const normalizeTown = s => (s || '')
+    .replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0))
+    .replace(/大字/g, '')
+    .replace(/[0-9].*$/, '')
+    .replace(/丁目.*$/, '')
+    .trim();
+  // 住所から「市区郡町村より後ろ（町名部分）」を取り出して正規化
+  const extractTown = addr => {
+    const m = (addr || '').match(/(?:市|区|郡|町|村)(.+)/);
+    return normalizeTown(m ? m[1] : '');
+  };
+
+  const patientTown = extractTown(baseAddress);
+  const patientZip = (townEl.dataset.zip || '').replace(/\D/g, '');
+
+  const withStraight = filtered.map(h => {
+    const d = haversine(coords.lat, coords.lng, h.lat, h.lng);
+    const hTown = extractTown(h.address);
+    const hZip = (h.zip || '').replace(/\D/g, '');
+    // 同地区判定: 町名の一致（表記ゆれ吸収・双方向部分一致） or 郵便番号(7桁)の一致
+    const townSame = patientTown.length >= 2 && hTown.length >= 2 &&
+                     (hTown.includes(patientTown) || patientTown.includes(hTown));
+    const zipSame = patientZip.length === 7 && hZip.length === 7 && patientZip === hZip;
+    const same = townSame || zipSame;
+    return { ...h, straightDist: d, sameTown: same, adjacentTown: !same && d <= ADJACENT_KM };
+  });
+  withStraight.sort((a, b) => a.straightDist - b.straightDist);
+
+  const priority = withStraight.filter(h => h.sameTown || h.adjacentTown);
+  const others   = withStraight.filter(h => !h.sameTown && !h.adjacentTown);
+  const candidates = [...priority, ...others.slice(0, Math.max(20 - priority.length, 6))];
+
+  let sortedResults;
+  let roadFullyFailed = false;
+  try {
+    statusEl.textContent = '経路距離を計算中...';
+    const roadKms = await getRoadDistances(coords, candidates);
+    sortedResults = candidates.map((h, i) => ({
+      ...h,
+      distance: roadKms[i] !== null ? roadKms[i] : h.straightDist,
+      isRoad: roadKms[i] !== null
+    }));
+  } catch {
+    roadFullyFailed = true;
+    sortedResults = candidates.map(h => ({ ...h, distance: h.straightDist, isRoad: false }));
+  }
+
+  sortedResults.sort((a, b) => {
+    const pa = a.sameTown ? 0 : a.adjacentTown ? 1 : 2;
+    const pb = b.sameTown ? 0 : b.adjacentTown ? 1 : 2;
+    if (pa !== pb) return pa - pb;
+    return a.distance - b.distance;
+  });
+  const top6 = sortedResults.slice(0, 6);
+
+  statusEl.textContent = '';
+  btn.disabled = false;
+
+  if (top6.length === 0) {
+    resultsEl.innerHTML = '<div class="card"><div class="no-result">条件に合致する医療機関が見つかりませんでした。<br>検索条件を変更してお試しください。</div></div>';
+    return;
+  }
+
+  const rankClass = ['rank-1','rank-2','rank-3','','',''];
+  const featDefs = [
+    {key:'upperEndoscopy', label:'上部内視鏡'},
+    {key:'lowerEndoscopy', label:'下部内視鏡'},
+    {key:'us',            label:'US'},
+    {key:'ct',            label:'CT'},
+    {key:'mri',           label:'MRI'},
+    {key:'liverCenter',   label:'肝疾患センター'}
+  ];
+  const selectedKeys = [];
+  if (needUpper) selectedKeys.push('upperEndoscopy');
+  if (needLower) selectedKeys.push('lowerEndoscopy');
+  if (needUs)    selectedKeys.push('us');
+  if (needCt)    selectedKeys.push('ct');
+  if (needMri)   selectedKeys.push('mri');
+  if (needLiver) selectedKeys.push('liverCenter');
+  const showFeats = selectedKeys.length > 0 ? featDefs.filter(f => selectedKeys.includes(f.key)) : featDefs;
+
+  const mapUrl = 'https://www.google.com/maps?q='+coords.lat+','+coords.lng;
+  let html = '<div class="base-point"><span class="bp-label">検索基準地点:</span><span class="bp-addr">'+esc(coords.resolvedAddress)+'</span><a class="bp-link" href="'+mapUrl+'" target="_blank" rel="noopener">地図で確認 ↗</a></div>';
+  html += '<div class="result-count">検索結果: '+filtered.length+'件中、距離の近い'+top6.length+'件を表示</div>';
+
+  const someStraight = top6.some(h => !h.isRoad);
+  if (roadFullyFailed) {
+    html += '<div class="road-warn">⚠ 道のり距離を取得できなかったため、<b>直線距離（📏）</b>で表示しています。実際の移動距離とは異なる場合があります。</div>';
+  } else if (someStraight) {
+    html += '<div class="road-warn">⚠ 一部の施設は道のり距離を取得できず、<b>直線距離（📏）</b>で表示しています。</div>';
+  }
+
+  top6.forEach((h, i) => {
+    const distNum = h.distance < 1 ? Math.round(h.distance*1000)+'m' : h.distance.toFixed(1)+'km';
+    const dist = (h.isRoad ? '🚗 ' : '📏 ') + distNum;
+    const townBadge = h.sameTown
+      ? '<span style="font-size:0.7rem;background:#fefcbf;color:#744210;border:1px solid #f6e05e;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle;">同地区</span>'
+      : h.adjacentTown
+        ? '<span style="font-size:0.7rem;background:#e9f5e9;color:#276227;border:1px solid #9ae6b4;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle;">近隣（2km以内）</span>'
+        : '';
+    const featsHtml = showFeats.map(f => {
+      const ok = h[f.key];
+      return '<span class="feat-tag '+(f.key==='liverCenter'?(ok?'feat-liver-ok':'feat-ng'):(ok?'feat-ok':'feat-ng'))+'">'+(ok?'✓':'✗')+' '+f.label+'</span>';
+    }).join('');
+    html += '<div class="hospital-card '+(rankClass[i]||'')+'">';
+    html += '<div class="h-header">';
+    html += '<div class="h-rank">'+(i+1)+'</div>';
+    html += '<div style="flex:1"><div class="h-name">'+esc(h.name)+townBadge+'</div><div style="font-size:0.78rem;color:#718096;margin-top:2px;">'+esc(h.type)+'</div></div>';
+    html += '<div class="h-dist">約 '+dist+'</div>';
+    html += '</div>';
+    html += '<div class="h-body">';
+    html += '<div class="item"><span class="label">住所</span><span class="val">'+esc(h.address)+'</span></div>';
+    if (h.tel)  html += '<div class="item"><span class="label">電話</span><span class="val"><a href="tel:'+esc(h.tel)+'">'+esc(h.tel)+'</a></span></div>';
+    if (h.dept) html += '<div class="item" style="grid-column:1/-1"><span class="label">診療科</span><span class="val">'+esc(h.dept)+'</span></div>';
+    if (h.access) html += '<div class="item"><span class="label">交通</span><span class="val">'+esc(h.access)+'</span></div>';
+    if (h.url)  html += '<div class="item"><span class="label">URL</span><span class="val"><a href="'+esc(h.url)+'" target="_blank" rel="noopener">'+esc(h.url)+'</a></span></div>';
+    if (h.note) html += '<div class="item" style="grid-column:1/-1"><span class="label">備考</span><span class="val">'+esc(h.note)+'</span></div>';
+    html += '</div>';
+    if (featsHtml) html += '<div class="features">'+featsHtml+'</div>';
+    html += '</div>';
+  });
+
+  resultsEl.innerHTML = html;
+  renderMap(coords, top6);
+}
+
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let _map = null;
+function renderMap(origin, hospitals) {
+  const container = document.getElementById('mapContainer');
+  container.style.display = 'block';
+  if (_map) { _map.remove(); _map = null; }
+  const map = L.map('map').setView([origin.lat, origin.lng], 13);
+  _map = map;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  const originIcon = L.divIcon({
+    className: '',
+    html: '<div style="background:#e53e3e;color:white;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.4);">📍</div>',
+    iconSize: [34,34], iconAnchor: [17,17]
+  });
+  L.marker([origin.lat, origin.lng], {icon: originIcon}).addTo(map)
+    .bindPopup('<b>検索基準地点</b><br>'+esc(origin.resolvedAddress));
+  const colors = ['#d69e2e','#a0aec0','#c05621','#2b6cb0','#2b6cb0','#2b6cb0'];
+  hospitals.forEach((h, i) => {
+    const color = colors[i] || '#2b6cb0';
+    const distNum = h.distance < 1 ? Math.round(h.distance*1000)+'m' : h.distance.toFixed(1)+'km';
+    const badge = h.sameTown ? '🟡同地区' : h.adjacentTown ? '🟢近隣2km' : '';
+    const icon = L.divIcon({
+      className: '',
+      html: '<div style="background:'+color+';color:white;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;border:2px solid white;box-shadow:0 2px 5px rgba(0,0,0,0.35);">'+(i+1)+'</div>',
+      iconSize: [30,30], iconAnchor: [15,15]
+    });
+    const popup = '<b>'+(i+1)+'位: '+esc(h.name)+'</b>'+(badge?' '+badge:'')+'<br>'+distNum+'<br><span style="font-size:0.85em;color:#555;">'+esc(h.address)+'</span>';
+    L.marker([h.lat, h.lng], {icon}).addTo(map).bindPopup(popup);
+  });
+  const allPoints = [[origin.lat, origin.lng], ...hospitals.map(h => [h.lat, h.lng])];
+  map.fitBounds(L.latLngBounds(allPoints).pad(0.15));
+}
+
+let zipLookupTimer = null;
+document.getElementById('zipInput').addEventListener('input', function() {
+  const z = this.value.replace(/[^\d]/g, '');
+  const townEl = document.getElementById('townDisplay');
+  const addrRow = document.getElementById('addrRow');
+  clearTimeout(zipLookupTimer);
+  if (z.length !== 7) { townEl.style.display='none'; addrRow.style.display='none'; return; }
+  townEl.textContent = '検索中...';
+  townEl.className = 'town-display loading';
+  townEl.style.display = 'inline-block';
+  addrRow.style.display = 'none';
+  zipLookupTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode='+z);
+      const data = await res.json();
+      if (!data.results || !data.results.length) {
+        townEl.textContent = '郵便番号が見つかりません'; townEl.className = 'town-display error';
+      } else {
+        const r = data.results[0];
+        townEl.textContent = r.address1+r.address2+r.address3;
+        townEl.dataset.zip = z;
+        townEl.className = 'town-display';
+        addrRow.style.display = 'flex';
+        document.getElementById('addrInput').focus();
+      }
+    } catch { townEl.textContent = '取得エラー'; townEl.className = 'town-display error'; }
+  }, 400);
+});
+document.getElementById('zipInput').addEventListener('keydown', e => { if (e.key==='Enter') doSearch(); });
+document.getElementById('addrInput').addEventListener('keydown', e => { if (e.key==='Enter') doSearch(); });
+
+// ===== 病院データを外部ファイル hospitals.json から読み込む =====
+(function loadHospitals() {
+  const btn = document.getElementById('btnSearch');
+  const statusEl = document.getElementById('statusMsg');
+  const asOfEl = document.getElementById('dataAsOf');
+  btn.disabled = true;
+  fetch('hospitals.json')
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(data => {
+      HOSPITALS = data.hospitals || [];
+      if (asOfEl && data.asOf) asOfEl.textContent = 'データ基準日: ' + data.asOf;
+      btn.disabled = false;
+    })
+    .catch(e => {
+      statusEl.textContent = '病院データ（hospitals.json）の読み込みに失敗しました。「サーバー起動.bat」から起動して開いてください。（' + e.message + '）';
+      statusEl.className = 'status error';
+    });
+})();
+</script>
+</body>
+</html>
